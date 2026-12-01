@@ -1150,6 +1150,7 @@ def tilt_orientation_factor(
     tilts: int = 9,
     quantiles: tuple[float] = (0.05, 0.25, 0.5, 0.75, 0.95),
     lims: tuple[float, float] = None,
+    unit_system: str = "SI",
     style_context:str = "python_toolkit.bhom"
 ) -> plt.Axes:
     """Create a tilt-orientation factor plot.
@@ -1197,6 +1198,12 @@ def tilt_orientation_factor(
 
         values, _directions, _tilts = create_radiation_matrix(epw_file=epw_file, rad_type=rad_type, analysis_period=analysis_period, directions=directions, tilts=tilts)
 
+        # irradiance is calculated in W/m2; convert to Btu/h/ft2 for imperial output
+        imperial = str(unit_system).strip().lower() in ("imperial", "ip")
+        unit_label = "Btu/h·ft$^2$" if imperial else "W/m$^2$"
+        if imperial:
+            values = values * 0.3169983
+
         # create x, y coordinates per result value
         __directions, __tilts = np.meshgrid(_directions, _tilts)
 
@@ -1238,7 +1245,7 @@ def tilt_orientation_factor(
 
         # add contour labels
         def cl_fmt(x):
-            return f"{x:,.0f}W/m$^2$"
+            return f"{x:,.0f}{unit_label}"
 
         _ = ax.clabel(tcl, fontsize="small", fmt=cl_fmt)
 
@@ -1251,7 +1258,7 @@ def tilt_orientation_factor(
             fraction=0.05,
             aspect=25,
             pad=0.02,
-            label="Cumulative irradiance (W/m$^2$)",
+            label=f"Cumulative irradiance ({unit_label})",
         )
         cb.outline.set_visible(False)
         for quantile_val in levels:
@@ -1266,7 +1273,7 @@ def tilt_orientation_factor(
         ax.text(
             _max_az + az_offset,
             _max_alt + alt_offset,
-            f"{_max:,.0f}W/m$^2$\n({_max_az:0.0f}°, {_max_alt:0.0f}°)",
+            f"{_max:,.0f}{unit_label}\n({_max_az:0.0f}°, {_max_alt:0.0f}°)",
             ha=ha,
             va=va,
             c=max_color_inv,

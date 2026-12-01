@@ -51,6 +51,10 @@ namespace BH.oM.LadybugTools
         [DisplayText("Output Location")]
         [Description("Full file path (with file name) to save the plot to. Leave blank to output a base 64 string representation of the image instead.")]
         public virtual string OutputLocation { get; set; } = "";
+
+        [DisplayText("Unit System")]
+        [Description("The system of units used when presenting the plot. Imperial bins and labels wind speeds in mph; SI uses m/s.")]
+        public virtual UnitSystem UnitSystem { get; set; } = UnitSystem.SI;
     }
 }
 

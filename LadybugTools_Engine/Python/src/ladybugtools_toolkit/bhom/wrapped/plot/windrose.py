@@ -7,8 +7,10 @@ import traceback
 from pathlib import Path
 import matplotlib
 from ladybug.epw import EPW, AnalysisPeriod
+import pandas as pd
 from ladybug.datacollection import HourlyContinuousCollection
 from ladybugtools_toolkit.wind import Wind
+from ladybugtools_toolkit.categorical.categories import BEAUFORT_CATEGORIES
 from ladybugtools_toolkit.bhom.wrapped.metadata.wind_metadata import wind_metadata
 from ladybugtools_toolkit.bhom.wrapped.metadata.plot_information import PlotInformation
 from ladybugtools_toolkit.bhom.from_bhom import LBTBHoMJSONDecoder
@@ -21,7 +23,7 @@ from ...logger import CONSOLE_LOGGER
 from python_toolkit.bhom.decorators import bhom_wrapper
 
 @bhom_wrapper.bhom_callable("plot/windrose", argument_types = { "analysis_period": AnalysisPeriod }, decoder_cls=LBTBHoMJSONDecoder)
-def windrose(epw_file: str, analysis_period: AnalysisPeriod, colour_map: str, bins: int, save_path: str = None, **kwargs) -> PlotInformation:
+def windrose(epw_file: str, analysis_period: AnalysisPeriod, colour_map: str, bins: int, save_path: str = None, unit_system: str = "SI", **kwargs) -> PlotInformation:
     """Method to wrap for creating wind roses from epw files."""
     try:
         locator = kwargs.pop("epw_locator", None)
@@ -36,9 +38,22 @@ def windrose(epw_file: str, analysis_period: AnalysisPeriod, colour_map: str, bi
         w_epw = Wind.from_epw(epw_file)
         wind_filtered = w_epw.filter_by_analysis_period(analysis_period=analysis_period)
 
+        # Wind is stored natively in m/s; for imperial, bin the speeds in mph using
+        # the Beaufort thresholds converted to mph so the legend ranges are correct.
+        speed_data = None
+        speed_bins = None
+        if str(unit_system).strip().lower() in ("imperial", "ip"):
+            MPH_PER_MS = 2.2369362920544
+            speed_data = pd.Series(
+                wind_filtered.ws.values * MPH_PER_MS,
+                index=wind_filtered.ws.index,
+                name="Wind Speed (mph)",
+            )
+            speed_bins = [round(b * MPH_PER_MS, 1) for b in BEAUFORT_CATEGORIES.bins]
+
         with plt.style.context(style):
             fig, ax = plt.subplots(1, 1, figsize=(6, 6), subplot_kw={"projection": "polar"})
-            wind_filtered.plot_windrose(ax=ax, directions=bins, ylim=(0, 3.6/bins), colors=colour_map, style_context=style)
+            wind_filtered.plot_windrose(ax=ax, directions=bins, other_data=speed_data, other_bins=speed_bins, ylim=(0, 3.6/bins), colors=colour_map, style_context=style)
             plt.tight_layout()
         
         pi = PlotInformation(other_data = wind_metadata(wind_filtered, directions=bins))

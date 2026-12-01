@@ -73,7 +73,8 @@ namespace BH.Adapter.LadybugTools
                 { "analysis_period", command.AnalysisPeriod },
                 { "colour_map", colourMap },
                 { "bins", command.NumberOfDirectionBins },
-                { "save_path", command.OutputLocation.Replace('\\', '/') }
+                { "save_path", command.OutputLocation.Replace('\\', '/') },
+                { "unit_system", command.UnitSystem.ToString() }
             };
 
             string json = dict.ToJson();

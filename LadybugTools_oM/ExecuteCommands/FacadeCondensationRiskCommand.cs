@@ -36,7 +36,7 @@ namespace BH.oM.LadybugTools
         [Description("The path to an EPW file.")]
         public virtual FileSettings EPWFile { get; set; } = new FileSettings();
 
-        [Description("The list of thresholds to use. If no values are provided, default values of [10,7,4,1,-2,-5] will be used.")]
+        [Description("The list of temperature thresholds to use, expressed in the selected UnitSystem (degrees Celsius for SI, degrees Fahrenheit for Imperial). If no values are provided, default values of [10,7,4,1,-2,-5] will be used.")]
         public virtual List<double> Thresholds { get; set; } = new List<double>{10, 7, 4, 1, -2, -5};
 
         [Description("Set to true to return a heatmap, or set to false to return a chart and table.")]
@@ -46,7 +46,7 @@ namespace BH.oM.LadybugTools
         public virtual string OutputLocation { get; set; } = "";
 
         [DisplayText("Unit System")]
-        [Description("The system of units used when presenting the plot. Imperial converts the dry-bulb temperature data and the (Celsius) thresholds to IP units together, so the risk bands stay aligned; SI leaves them unchanged.")]
+        [Description("The system of units used when presenting the plot. When Imperial, the dry-bulb temperature data is shown in degrees Fahrenheit and the Thresholds are interpreted as degrees Fahrenheit; when SI, both are in degrees Celsius.")]
         public virtual UnitSystem UnitSystem { get; set; } = UnitSystem.SI;
     }
 }

@@ -66,7 +66,8 @@ namespace BH.Adapter.LadybugTools
             {
                 { "epw_file", epwFile.Replace('\\', '/') },
                 { "external_comfort", command.ExternalComfort },
-                { "save_path", command.OutputLocation.Replace('\\', '/') }
+                { "save_path", command.OutputLocation.Replace('\\', '/') },
+                { "unit_system", command.UnitSystem.ToString() }
             };
 
             string json = dict.ToJson();

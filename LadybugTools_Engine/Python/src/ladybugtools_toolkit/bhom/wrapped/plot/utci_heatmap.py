@@ -18,8 +18,19 @@ from ...logger import CONSOLE_LOGGER
 from python_toolkit.bhom.decorators import bhom_wrapper
 from python_toolkit.bhom.bhom_object import BHoMObject
 
+
+def _categories_to_fahrenheit(cat: Categorical) -> Categorical:
+    """Rebuild a temperature Categorical with its bin edges converted from C to F."""
+    bins = tuple(b if np.isinf(b) else b * 9.0 / 5.0 + 32.0 for b in cat.bins)
+    kwargs = dict(bins=bins, bin_names=cat.bin_names, colors=cat.colors, name=cat.name)
+    comfort_classes = getattr(cat, "comfort_classes", None)
+    if comfort_classes is not None:
+        kwargs["comfort_classes"] = comfort_classes
+    return type(cat)(**kwargs)
+
+
 @bhom_wrapper.bhom_callable("plot/utci_heatmap", argument_types = { "external_comfort": BHoMObject }, encoder_cls=LBTBHoMJSONEncoder, decoder_cls=LBTBHoMJSONDecoder)
-def utci_heatmap(external_comfort: BHoMObject, bin_colours: list[str], save_path: str = "", **kwargs) -> Dict[str, object]:
+def utci_heatmap(external_comfort: BHoMObject, bin_colours: list[str], save_path: str = "", unit_system: str = "SI", **kwargs) -> Dict[str, object]:
     try:
         # This mess is to allow the epw file locator to work before external comfort is calculated
         # (as calculation is done on instantiation, the object needs to remain uninstantiated until the epw file is located)
@@ -47,12 +58,18 @@ def utci_heatmap(external_comfort: BHoMObject, bin_colours: list[str], save_path
                 colors=(bin_colours),
                 name="UTCI")
 
+        imperial = str(unit_system).strip().lower() in ("imperial", "ip")
+        if imperial:
+            custom_bins = _categories_to_fahrenheit(custom_bins)
+
         with plt.style.context(style):
             fig, ax = plt.subplots(1, 1, figsize=(10, 4))
-            external_comfort.plot_utci_heatmap(utci_categories = custom_bins, ax=ax, style_context=style)
+            external_comfort.plot_utci_heatmap(utci_categories = custom_bins, ax=ax, unit_system=unit_system, style_context=style)
             plt.tight_layout()
-    
+
         utci_collection = external_comfort.universal_thermal_climate_index
+        if imperial:
+            utci_collection = utci_collection.to_ip()
         pi = PlotInformation(other_data = utci_metadata(utci_collection))
 
         image:str = ""

@@ -20,7 +20,7 @@ from ..bhom.from_bhom import LBTBHoMJSONDecoder
 from ..categorical.categories import UTCI_DEFAULT_CATEGORIES, Categorical
 from ..helpers import convert_keys_to_snake_case
 from ..ladybug_extension.analysisperiod import describe_analysis_period
-from ..ladybug_extension.datacollection import collection_to_series
+from ..ladybug_extension.datacollection import collection_to_series, to_unit_system
 from python_toolkit.plot.heatmap import heatmap
 from python_toolkit.bhom.bhom_object import BHoMObject
 from ..plot._utci import utci_day_comfort_metrics, utci_heatmap_histogram
@@ -344,6 +344,7 @@ class ExternalComfort(BHoMObject):
         self,
         ax: plt.Axes = None,
         utci_categories: Categorical = UTCI_DEFAULT_CATEGORIES,
+        unit_system: str = "SI",
         style_context:str = "python_toolkit.bhom"
     ) -> plt.Axes:
         """Create a heatmap showing the annual hourly UTCI values associated with this Typology.
@@ -351,7 +352,10 @@ class ExternalComfort(BHoMObject):
         Args:
             ax (plt.Axes, optional): A matplotlib Axes object to plot on. Defaults to None.
             utci_categories (Categorical, optional): The UTCI categories to use. Defaults to
-                UTCI_DEFAULT_CATEGORIES.
+                UTCI_DEFAULT_CATEGORIES. The caller is responsible for providing categories
+                whose bins match unit_system.
+            unit_system (str, optional): "Imperial" plots the UTCI values in degrees
+                Fahrenheit; anything else uses degrees Celsius. Defaults to "SI".
             style_context (string, optional):
                 The matplotlib style to use. Defaults to python_toolkit.bhom
 
@@ -360,7 +364,7 @@ class ExternalComfort(BHoMObject):
         """
 
         return utci_categories.annual_heatmap(
-            series=collection_to_series(self.universal_thermal_climate_index),
+            series=collection_to_series(to_unit_system(self.universal_thermal_climate_index, unit_system)),
             ax=ax,
             title=self.description(),
             style_context=style_context

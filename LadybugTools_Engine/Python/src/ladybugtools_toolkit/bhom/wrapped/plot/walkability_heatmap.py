@@ -16,7 +16,7 @@ from python_toolkit.bhom.decorators import bhom_wrapper
 from python_toolkit.bhom.bhom_object import BHoMObject
 
 @bhom_wrapper.bhom_callable("plot/walkability_heatmap", argument_types = { "external_comfort": BHoMObject }, encoder_cls=LBTBHoMJSONEncoder, decoder_cls=LBTBHoMJSONDecoder)
-def walkability_heatmap(external_comfort: BHoMObject, save_path: str, **kwargs) -> Dict[str, object]:
+def walkability_heatmap(external_comfort: BHoMObject, save_path: str, unit_system: str = "SI", **kwargs) -> Dict[str, object]:
     try:
         # This mess is to allow the epw file locator to work before external comfort is calculated
         # (as calculation is done on instantiation, the object needs to remain uninstantiated until the epw file is located)
@@ -44,7 +44,11 @@ def walkability_heatmap(external_comfort: BHoMObject, save_path: str, **kwargs) 
         
         image:str = ""
 
+        # the walkability heatmap itself is in minutes (unit-invariant); only the
+        # reported UTCI metadata is converted to match the requested unit system.
         utci_collection = external_comfort.universal_thermal_climate_index
+        if str(unit_system).strip().lower() in ("imperial", "ip"):
+            utci_collection = utci_collection.to_ip()
         pi = PlotInformation(other_data = utci_metadata(utci_collection))
 
         if save_path == None or save_path == "":

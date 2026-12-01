@@ -15,7 +15,7 @@ from ...logger import CONSOLE_LOGGER
 from python_toolkit.bhom.decorators import bhom_wrapper
 
 @bhom_wrapper.bhom_callable("plot/directional_solar_radiation", argument_types = { "analysis_period": AnalysisPeriod }, decoder_cls=LBTBHoMJSONDecoder)
-def directional_solar_radiation(epw_file: str, directions: int, tilts: int, irradiance_type: str, analysis_period: AnalysisPeriod, cmap: str, title: str = None, save_path:str = None, **kwargs) -> PlotInformation:
+def directional_solar_radiation(epw_file: str, directions: int, tilts: int, irradiance_type: str, analysis_period: AnalysisPeriod, cmap: str, title: str = None, save_path:str = None, unit_system: str = "SI", **kwargs) -> PlotInformation:
     try:
         locator = kwargs.pop("epw_locator", None)
         if locator is not None:
@@ -37,9 +37,13 @@ def directional_solar_radiation(epw_file: str, directions: int, tilts: int, irra
             
         values, dirs, tts = create_radiation_matrix(Path(epw_file), rad_type=irradiance_type, analysis_period=analysis_period, directions=directions, tilts=tilts)
 
+        # keep the metadata consistent with the plotted unit system (W/m2 -> Btu/h/ft2)
+        if str(unit_system).strip().lower() in ("imperial", "ip"):
+            values = values * 0.3169983
+
         with plt.style.context(style):
             fig, ax = plt.subplots(1, 1, figsize=(22.8/2, 7.6/2))
-            tilt_orientation_factor(Path(epw_file), ax=ax, rad_type=irradiance_type, analysis_period=analysis_period, directions=directions, tilts=tilts, cmap=cmap, style_context=style)
+            tilt_orientation_factor(Path(epw_file), ax=ax, rad_type=irradiance_type, analysis_period=analysis_period, directions=directions, tilts=tilts, cmap=cmap, unit_system=unit_system, style_context=style)
             if not (title == "" or title is None):
                 ax.set_title(title)
             plt.tight_layout()

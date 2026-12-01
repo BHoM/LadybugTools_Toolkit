@@ -94,7 +94,8 @@ namespace BH.Adapter.LadybugTools
                 { "cmap", colourMap },
                 { "analysis_period", command.AnalysisPeriod },
                 { "title", command.Title },
-                { "save_path", command.OutputLocation.Replace('\\', '/') }
+                { "save_path", command.OutputLocation.Replace('\\', '/') },
+                { "unit_system", command.UnitSystem.ToString() }
 
             };
 

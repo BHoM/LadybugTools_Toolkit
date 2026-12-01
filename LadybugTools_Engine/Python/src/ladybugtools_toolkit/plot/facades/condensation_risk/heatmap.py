@@ -22,15 +22,6 @@ from ladybugtools_toolkit.categorical.categories import UTCI_DEFAULT_CATEGORIES,
 
 DEFAULT_THRESHOLDS = [10,7,4,1,-2,-5]
 
-def _thresholds_to_unit_system(thresholds: list[float], unit_system: str) -> list[float]:
-    """Convert a list of Celsius temperature thresholds to the requested unit system.
-
-    Non-finite values (e.g. +/-inf used as open bounds) are passed through unchanged.
-    """
-    if str(unit_system).strip().lower() not in ("imperial", "ip"):
-        return thresholds
-    return [t if np.isinf(t) else t * 9.0 / 5.0 + 32.0 for t in thresholds]
-
 def condensation_categories_from_thresholds(thresholds: list[float]) -> Categorical:
     """Create a categorical from provided threshold temperatures.
 
@@ -76,7 +67,9 @@ def facade_condensation_risk_chart_table(epw_file: str, thresholds: list[float] 
     epw = EPW(epw_file)
     series = collection_to_series(to_unit_system(epw.dry_bulb_temperature, unit_system))
 
-    CATEGORIES = condensation_categories_from_thresholds(_thresholds_to_unit_system(thresholds, unit_system))
+    # thresholds are supplied in the selected unit system (F when imperial), matching
+    # the converted dry-bulb series, so they are used as-is.
+    CATEGORIES = condensation_categories_from_thresholds(thresholds)
 
     title = kwargs.pop("title", None)
     figsize = kwargs.pop("figsize", (15, 8))
@@ -127,7 +120,9 @@ def facade_condensation_risk_heatmap_histogram(epw_file: str, thresholds: list[f
     epw = EPW(epw_file)
     series = collection_to_series(to_unit_system(epw.dry_bulb_temperature, unit_system))
 
-    CATEGORIES = condensation_categories_from_thresholds(_thresholds_to_unit_system(thresholds, unit_system))
+    # thresholds are supplied in the selected unit system (F when imperial), matching
+    # the converted dry-bulb series, so they are used as-is.
+    CATEGORIES = condensation_categories_from_thresholds(thresholds)
 
     title = kwargs.pop("title", None)
     figsize = kwargs.pop("figsize", (15, 8))
