@@ -68,7 +68,8 @@ namespace BH.Adapter.LadybugTools
                 { "epw_file", epwFile.Replace('\\', '/') },
                 { "data_type_key", command.EPWKey.ToText() },
                 { "colour_map", colourMap },
-                { "save_path", command.OutputLocation.Replace('\\', '/') }
+                { "save_path", command.OutputLocation.Replace('\\', '/') },
+                { "unit_system", command.UnitSystem.ToString() }
             };
 
             string json = dict.ToJson();

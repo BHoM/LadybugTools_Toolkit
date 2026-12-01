@@ -82,7 +82,8 @@ namespace BH.Adapter.LadybugTools
                 { "epw_list", epwFileList },
                 { "data_type_key", command.EPWKey.ToText() },
                 { "line", command.PlotTimeseries },
-                { "save_path", command.OutputLocation.Replace('\\', '/') }
+                { "save_path", command.OutputLocation.Replace('\\', '/') },
+                { "unit_system", command.UnitSystem.ToString() }
             };
 
             string json = dict.ToJson();

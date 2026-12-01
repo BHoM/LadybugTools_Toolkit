@@ -56,6 +56,10 @@ namespace BH.oM.LadybugTools
         [DisplayText("Diurnal Period")]
         [Description("The diurnal period to analyse. Daily for 365 samples/timestep, weekly for 52, monthly for 30.")]
         public virtual DiurnalPeriod Period { get; set; } = DiurnalPeriod.Undefined;
+
+        [DisplayText("Unit System")]
+        [Description("The system of units used when presenting the plot. Imperial converts the plotted data (and its axis labels and metadata) to IP units; SI leaves it unchanged.")]
+        public virtual UnitSystem UnitSystem { get; set; } = UnitSystem.SI;
     }
 }
 

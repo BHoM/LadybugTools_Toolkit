@@ -25,6 +25,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
 using BH.oM.Adapter;
+using BH.oM.Base.Attributes;
 using System.ComponentModel;
 
 namespace BH.oM.LadybugTools
@@ -43,6 +44,10 @@ namespace BH.oM.LadybugTools
 
         [Description("Full file path (with file name) to save the plot to. Leave blank to output a base 64 string representation of the image instead.")]
         public virtual string OutputLocation { get; set; } = "";
+
+        [DisplayText("Unit System")]
+        [Description("The system of units used when presenting the plot. Imperial converts the dry-bulb temperature data and the (Celsius) thresholds to IP units together, so the risk bands stay aligned; SI leaves them unchanged.")]
+        public virtual UnitSystem UnitSystem { get; set; } = UnitSystem.SI;
     }
 }
 

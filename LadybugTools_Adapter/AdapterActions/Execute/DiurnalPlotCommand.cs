@@ -81,7 +81,8 @@ namespace BH.Adapter.LadybugTools
                 { "colour", command.Colour.ToHexCode() },
                 { "title", command.Title },
                 { "period", command.Period.ToString().ToLower() },
-                { "save_path", command.OutputLocation.Replace('\\', '/') }
+                { "save_path", command.OutputLocation.Replace('\\', '/') },
+                { "unit_system", command.UnitSystem.ToString() }
             };
 
             string json = dict.ToJson();

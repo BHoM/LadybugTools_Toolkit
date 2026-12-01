@@ -25,6 +25,28 @@ from .analysisperiod import analysis_period_to_datetimes
 from .analysisperiod import describe_analysis_period
 from .header import header_from_string, header_to_string
 
+def to_unit_system(collection: BaseCollection, unit_system: str = "SI") -> BaseCollection:
+    """Return the collection converted to the requested unit system.
+
+    Args:
+        collection (BaseCollection):
+            A Ladybug data collection.
+        unit_system (str):
+            The target unit system. "Imperial" (or "IP") returns a collection
+            converted to IP units; anything else returns the collection unchanged.
+            Defaults to "SI".
+
+    Returns:
+        BaseCollection:
+            The collection in the requested unit system. Downstream helpers read
+            units from the collection header, so the conversion propagates to
+            series names, axis labels and metadata automatically.
+    """
+    if str(unit_system).strip().lower() in ("imperial", "ip"):
+        return collection.to_ip()
+    return collection
+
+
 def collection_to_series(collection: BaseCollection, name: str = None) -> pd.Series:
     """Convert a Ladybug hourlyContinuousCollection object into a Pandas Series object.
 

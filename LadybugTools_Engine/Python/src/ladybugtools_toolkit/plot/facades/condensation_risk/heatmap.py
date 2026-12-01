@@ -15,12 +15,21 @@ from python_toolkit.plot.heatmap import heatmap
 from matplotlib.colors import LinearSegmentedColormap
 from ladybugtools_toolkit.ladybug_extension.header import header_from_string
 from ladybug.epw import AnalysisPeriod, HourlyContinuousCollection
-from ladybugtools_toolkit.ladybug_extension.datacollection import collection_to_series
+from ladybugtools_toolkit.ladybug_extension.datacollection import collection_to_series, to_unit_system
 from ladybugtools_toolkit.bhom.wrapped.metadata.collection import collection_metadata
 from ladybugtools_toolkit.plot.utilities import figure_to_base64
 from ladybugtools_toolkit.categorical.categories import UTCI_DEFAULT_CATEGORIES, Categorical
 
 DEFAULT_THRESHOLDS = [10,7,4,1,-2,-5]
+
+def _thresholds_to_unit_system(thresholds: list[float], unit_system: str) -> list[float]:
+    """Convert a list of Celsius temperature thresholds to the requested unit system.
+
+    Non-finite values (e.g. +/-inf used as open bounds) are passed through unchanged.
+    """
+    if str(unit_system).strip().lower() not in ("imperial", "ip"):
+        return thresholds
+    return [t if np.isinf(t) else t * 9.0 / 5.0 + 32.0 for t in thresholds]
 
 def condensation_categories_from_thresholds(thresholds: list[float]) -> Categorical:
     """Create a categorical from provided threshold temperatures.
@@ -43,7 +52,7 @@ def condensation_categories_from_thresholds(thresholds: list[float]) -> Categori
     cmap = LinearSegmentedColormap.from_list("condensation", ["mediumvioletred", "indigo" , "blue", "white"], N=100)
     return Categorical.from_cmap(thresholds_sorted, cmap)
 
-def facade_condensation_risk_chart_table(epw_file: str, thresholds: list[float] = DEFAULT_THRESHOLDS, **kwargs) -> Figure:
+def facade_condensation_risk_chart_table(epw_file: str, thresholds: list[float] = DEFAULT_THRESHOLDS, unit_system: str = "SI", **kwargs) -> Figure:
     """Create a chart with thresholds of the condensation potential for a given set of
     timeseries dry bulb temperatures from an EPW.
 
@@ -65,9 +74,9 @@ def facade_condensation_risk_chart_table(epw_file: str, thresholds: list[float] 
         Figure: A matplotlib Figure object.
     """
     epw = EPW(epw_file)
-    series = collection_to_series(epw.dry_bulb_temperature)
+    series = collection_to_series(to_unit_system(epw.dry_bulb_temperature, unit_system))
 
-    CATEGORIES = condensation_categories_from_thresholds(thresholds)
+    CATEGORIES = condensation_categories_from_thresholds(_thresholds_to_unit_system(thresholds, unit_system))
 
     title = kwargs.pop("title", None)
     figsize = kwargs.pop("figsize", (15, 8))
@@ -94,7 +103,7 @@ def facade_condensation_risk_chart_table(epw_file: str, thresholds: list[float] 
     return fig
 
 
-def facade_condensation_risk_heatmap_histogram(epw_file: str, thresholds: list[float] = DEFAULT_THRESHOLDS, **kwargs) -> Figure:
+def facade_condensation_risk_heatmap_histogram(epw_file: str, thresholds: list[float] = DEFAULT_THRESHOLDS, unit_system: str = "SI", **kwargs) -> Figure:
     """Create a histogram of the condensation potential for a given set of
     timeseries dry bulb temperatures from an EPW.
 
@@ -116,9 +125,9 @@ def facade_condensation_risk_heatmap_histogram(epw_file: str, thresholds: list[f
         Figure: A matplotlib Figure object.
     """
     epw = EPW(epw_file)
-    series = collection_to_series(epw.dry_bulb_temperature)
+    series = collection_to_series(to_unit_system(epw.dry_bulb_temperature, unit_system))
 
-    CATEGORIES = condensation_categories_from_thresholds(thresholds)
+    CATEGORIES = condensation_categories_from_thresholds(_thresholds_to_unit_system(thresholds, unit_system))
 
     title = kwargs.pop("title", None)
     figsize = kwargs.pop("figsize", (15, 8))

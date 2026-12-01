@@ -47,6 +47,10 @@ namespace BH.oM.LadybugTools
         [DisplayText("Output Location")]
         [Description("Full file path (with file name) to save the plot to. Leave blank to output a base 64 string representation of the image instead.")]
         public virtual string OutputLocation { get; set; } = "";
+
+        [DisplayText("Unit System")]
+        [Description("The system of units used when presenting the plot. Imperial converts the plotted data (and its axis labels and metadata) to IP units; SI leaves it unchanged.")]
+        public virtual UnitSystem UnitSystem { get; set; } = UnitSystem.SI;
     }
 }
 

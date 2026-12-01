@@ -3,7 +3,7 @@
 import os
 import traceback
 from ladybug.epw import EPW
-from ladybugtools_toolkit.ladybug_extension.datacollection import collection_to_series
+from ladybugtools_toolkit.ladybug_extension.datacollection import collection_to_series, to_unit_system
 from ladybugtools_toolkit.bhom.wrapped.metadata.plot_information import PlotInformation
 from ladybugtools_toolkit.ladybug_extension.epw import wet_bulb_temperature
 from python_toolkit.plot.diurnal import diurnal as dnal
@@ -15,7 +15,7 @@ from ...logger import CONSOLE_LOGGER
 from python_toolkit.bhom.decorators import bhom_wrapper
 
 @bhom_wrapper.bhom_callable("plot/epw_diurnal")
-def diurnal(epw_file: str, data_type_key: str="Dry Bulb Temperature", colour: str="#000000", title: str=None, period: str="monthly", save_path: str=None, **kwargs) -> PlotInformation:
+def diurnal(epw_file: str, data_type_key: str="Dry Bulb Temperature", colour: str="#000000", title: str=None, period: str="monthly", save_path: str=None, unit_system: str="SI", **kwargs) -> PlotInformation:
     try:
         locator = kwargs.pop("epw_locator", None)
         if locator is not None:
@@ -28,6 +28,8 @@ def diurnal(epw_file: str, data_type_key: str="Dry Bulb Temperature", colour: st
             coll = wet_bulb_temperature(epw)
         else:
             coll = HourlyContinuousCollection.from_dict([a for a in epw.to_dict()["data_collections"] if a["header"]["data_type"]["name"] == data_type_key][0])
+
+        coll = to_unit_system(coll, unit_system)
 
         with plt.style.context(style):
             fig, ax = plt.subplots()

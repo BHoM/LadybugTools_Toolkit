@@ -4,6 +4,7 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 from ..ladybug_extension.epw import collection_to_series, EPW_PROPERTIES
+from ..ladybug_extension.datacollection import to_unit_system
 from python_toolkit.bhom.analytics import bhom_analytics
 from python_toolkit.plot.timeseries import timeseries
 
@@ -13,13 +14,14 @@ def compare_epw_key_hist(
     key: str,
     ax: plt.Axes = None,
     bins: list[float] = None,
+    unit_system: str = "SI",
     **kwargs
     ) -> plt.Axes:
 
     if key not in EPW_PROPERTIES:
         raise ValueError(f"The key: {key}, is not a valid epw key. Please select one from the list in: ladybugtools_toolkit.ladybug_extension.epw EPW_PROPERTIES")
 
-    serieses = [collection_to_series(getattr(i, key)) for i in epws]
+    serieses = [collection_to_series(to_unit_system(getattr(i, key), unit_system)) for i in epws]
     df = pd.concat(serieses, axis=1, keys=[Path(epw.file_path).stem for epw in epws])
     
     if bins is None:
@@ -42,13 +44,14 @@ def compare_epw_key_line(
     epws: list[EPW],
     key: str,
     ax: plt.Axes = None,
+    unit_system: str = "SI",
     **kwargs
     ) -> plt.Axes:
 
     if key not in EPW_PROPERTIES:
         raise ValueError(f"The key: {key}, is not a valid epw key. Please select one from the list in: ladybugtools_toolkit.ladybug_extension.epw EPW_PROPERTIES")
 
-    serieses = [collection_to_series(getattr(epw, key)) for epw in epws]
+    serieses = [collection_to_series(to_unit_system(getattr(epw, key), unit_system)) for epw in epws]
 
     style_context = kwargs.get("style_context", "python_toolkit.bhom")
     with plt.style.context(style_context):

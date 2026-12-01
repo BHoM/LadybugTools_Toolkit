@@ -21,6 +21,7 @@
  */
 
 using BH.oM.Adapter;
+using BH.oM.Base.Attributes;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -44,5 +45,9 @@ namespace BH.oM.LadybugTools
 
         [Description("The location to place the image file once complete.")]
         public virtual string OutputLocation { get; set; } = "";
+
+        [DisplayText("Unit System")]
+        [Description("The system of units used when presenting the plot. Imperial converts the plotted data (and its axis labels and metadata) to IP units; SI leaves it unchanged.")]
+        public virtual UnitSystem UnitSystem { get; set; } = UnitSystem.SI;
     }
 }

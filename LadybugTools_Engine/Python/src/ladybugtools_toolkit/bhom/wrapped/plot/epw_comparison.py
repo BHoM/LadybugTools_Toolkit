@@ -13,7 +13,7 @@ from typing import List
 from python_toolkit.bhom.decorators import bhom_wrapper
 
 @bhom_wrapper.bhom_callable("plot/epw_comparison")
-def epw_comparison(epw_file: str, epw_list: List[str], data_type_key: str, line:bool, save_path:str = None, **kwargs) -> PlotInformation:
+def epw_comparison(epw_file: str, epw_list: List[str], data_type_key: str, line:bool, save_path:str = None, unit_system: str = "SI", **kwargs) -> PlotInformation:
     """Create a timeseries plot with a line for each epw file for the specified data key and return it in a format readable by the LadybugToolsAdapter."""
     try:
         locator = kwargs.pop("epw_locator", None)
@@ -29,9 +29,9 @@ def epw_comparison(epw_file: str, epw_list: List[str], data_type_key: str, line:
             fig, ax = plt.subplots()
 
             if line:
-                compare_epw_key_line(epws, key=data_type_key.lower().strip().replace(" ", "_"), style_context=style, ax=ax)
+                compare_epw_key_line(epws, key=data_type_key.lower().strip().replace(" ", "_"), style_context=style, ax=ax, unit_system=unit_system)
             else:
-                compare_epw_key_hist(epws, key=data_type_key.lower().strip().replace(" ", "_"), style_context=style, ax=ax)
+                compare_epw_key_hist(epws, key=data_type_key.lower().strip().replace(" ", "_"), style_context=style, ax=ax, unit_system=unit_system)
 
         pi = PlotInformation() #Unsure of how to create representative collection metadata for a comparison plot type that doesn't simply list every epw file compared
         image: str = ""

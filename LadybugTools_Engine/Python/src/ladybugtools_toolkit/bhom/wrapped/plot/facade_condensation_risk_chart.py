@@ -4,13 +4,14 @@ import os
 import matplotlib.pyplot as plt
 from ladybug.epw import EPW
 from ladybugtools_toolkit.bhom.wrapped.metadata.collection import collection_metadata
+from ladybugtools_toolkit.ladybug_extension.datacollection import to_unit_system
 from ladybugtools_toolkit.bhom.wrapped.metadata.plot_information import PlotInformation
 from ladybugtools_toolkit.plot.utilities import figure_to_base64
 from ladybugtools_toolkit.plot.facades.condensation_risk.heatmap import facade_condensation_risk_chart_table
 from python_toolkit.bhom.decorators import bhom_wrapper
 
 @bhom_wrapper.bhom_callable("plot/facade_condensation_risk_chart")
-def facade_condensation_risk_chart(epw_file: str, thresholds: list[float], save_path: str = None, **kwargs) -> PlotInformation:
+def facade_condensation_risk_chart(epw_file: str, thresholds: list[float], save_path: str = None, unit_system: str = "SI", **kwargs) -> PlotInformation:
 
     locator = kwargs.pop("epw_locator", None)
     if locator is not None:
@@ -19,9 +20,9 @@ def facade_condensation_risk_chart(epw_file: str, thresholds: list[float], save_
     style = os.environ.get("BHOM_style_context", "python_toolkit.bhom")
 
     epw = EPW(epw_file)
-    hcc = epw.dry_bulb_temperature
+    hcc = to_unit_system(epw.dry_bulb_temperature, unit_system)
 
-    fig = facade_condensation_risk_chart_table(epw_file, thresholds, style_context=style)
+    fig = facade_condensation_risk_chart_table(epw_file, thresholds, unit_system=unit_system, style_context=style)
 
     pi = PlotInformation(other_data = collection_metadata(hcc))
     image: str = ""
