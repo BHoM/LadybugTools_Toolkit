@@ -26,8 +26,8 @@ def analysis_period_to_datetimes(
         pd.DatetimeIndex:
             A Pandas DatetimeIndex object.
     """
-
-    datetimes = pd.to_datetime(analysis_period.datetimes)
+    #datetimes in ladybug are timezone naive by default, as BHoM serialisation requires timezone aware datetimes, we mark the datetimes as timezone aware with UTC.
+    datetimes = pd.to_datetime(analysis_period.datetimes, utc=True)
 
     return datetimes
 
