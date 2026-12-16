@@ -1066,12 +1066,12 @@ def seasonality_from_temperature_timeseries(
         dbt.drop((2, 29), axis=0, inplace=True)
     except KeyError:
         pass
-    dbt.index = pd.date_range("2017-01-01 00:00:00", freq="60min", periods=8760)
+    dbt.index = pd.date_range("2017-01-01 00:00:00", freq="60min", periods=8760, tz=datetime.timezone.utc)
     dbt.name = "dbt"
 
     # prepare a 3-year dataset using the aggregate year from the input data and drop leap days if included
     dbt_3year = pd.Series(
-        index=pd.date_range("2016-01-01 00:00:00", freq="60min", periods=len(dbt) * 3),
+        index=pd.date_range("2016-01-01 00:00:00", freq="60min", periods=len(dbt) * 3, tz=datetime.timezone.utc),
         data=np.array([[i] * 3 for i in dbt.values]).T.flatten(),
     )
 
@@ -1080,12 +1080,12 @@ def seasonality_from_temperature_timeseries(
     peak_summer = (dbt_week_mean.idxmax() + pd.Timedelta(days=3)).date()
     if peak_summer.year != dbt.index[0].year:
         peak_summer = datetime.datetime(
-            dbt.index[0].year, peak_summer.month, peak_summer.day
+            dbt.index[0].year, peak_summer.month, peak_summer.day, tzinfo=datetime.timezone.utc
         ).date()
     peak_winter = (dbt_week_mean.idxmin() + pd.Timedelta(days=3)).date()
     if peak_winter.year != dbt.index[0].year:
         peak_winter = datetime.datetime(
-            dbt.index[0].year, peak_winter.month, peak_winter.day
+            dbt.index[0].year, peak_winter.month, peak_winter.day, tzinfo=datetime.timezone.utc
         ).date()
 
     # get ranges of dates between peak days - regardless of whether they cross the year boundary
@@ -1133,22 +1133,24 @@ def seasonality_from_temperature_timeseries(
     # convert timestamps to epoch and get the weighted mean date for those dates where it's "spring"/"autumn"-y
     autumn_epoch = pd.to_datetime(autumn_temp.index).view("int64").astype("float64")
     autumn_weighted_mean_date = pd.to_datetime(
-        (autumn_epoch * autumn_temp.astype(int)).sum() / autumn_temp.sum()
+        (autumn_epoch * autumn_temp.astype(int)).sum() / autumn_temp.sum(), utc=True
     ).date()
     peak_autumn = datetime.datetime(
         dbt.index.year[0],
         autumn_weighted_mean_date.month,
         autumn_weighted_mean_date.day,
+        tzinfo=datetime.timezone.utc
     ).date()
 
     spring_epoch = pd.to_datetime(spring_temp.index).view("int64").astype("float64")
     spring_weighted_mean_date = pd.to_datetime(
-        (spring_epoch * spring_temp.astype(int)).sum() / spring_temp.sum()
+        (spring_epoch * spring_temp.astype(int)).sum() / spring_temp.sum(), utc=True
     ).date()
     peak_spring = datetime.datetime(
         dbt.index.year[0],
         spring_weighted_mean_date.month,
         spring_weighted_mean_date.day,
+        tzinfo=datetime.timezone.utc
     ).date()
 
     # determine the midpoints between seasonal peaks to get the ranges of dates over which seasons occur
@@ -1158,12 +1160,12 @@ def seasonality_from_temperature_timeseries(
     else:
         # print("spring happens after winter in a different year")
         _peak_winter = datetime.datetime(
-            peak_winter.year - 1, peak_winter.month, peak_winter.day
+            peak_winter.year - 1, peak_winter.month, peak_winter.day, tzinfo=datetime.timezone.utc
         ).date()
         spring_start = peak_spring + (_peak_winter - peak_spring) / 2
         if spring_start.year != dbt.index[0].year:
             spring_start = datetime.datetime(
-                dbt.index[0].year, spring_start.month, spring_start.day
+                dbt.index[0].year, spring_start.month, spring_start.day, tzinfo=datetime.timezone.utc
             ).date()
 
     if peak_autumn > peak_summer:
@@ -1172,12 +1174,12 @@ def seasonality_from_temperature_timeseries(
     else:
         # print("autumn happens after summer in a different year")
         _peak_summer = datetime.datetime(
-            peak_summer.year - 1, peak_summer.month, peak_summer.day
+            peak_summer.year - 1, peak_summer.month, peak_summer.day, tzinfo=datetime.timezone.utc
         ).date()
         autumn_start = peak_autumn + (_peak_summer - peak_autumn) / 2
         if autumn_start.year != dbt.index[0].year:
             autumn_start = datetime.datetime(
-                dbt.index[0].year, autumn_start.month, autumn_start.day
+                dbt.index[0].year, autumn_start.month, autumn_start.day, tzinfo=datetime.timezone.utc
             ).date()
 
     if peak_winter > peak_autumn:
@@ -1186,12 +1188,12 @@ def seasonality_from_temperature_timeseries(
     else:
         # print("winter happens after autumn in a different year")
         _peak_autumn = datetime.datetime(
-            peak_autumn.year - 1, peak_autumn.month, peak_autumn.day
+            peak_autumn.year - 1, peak_autumn.month, peak_autumn.day, tzinfo=datetime.timezone.utc
         ).date()
         winter_start = peak_winter + (_peak_autumn - peak_winter) / 2
         if winter_start.year != dbt.index[0].year:
             winter_start = datetime.datetime(
-                dbt.index[0].year, winter_start.month, winter_start.day
+                dbt.index[0].year, winter_start.month, winter_start.day, tzinfo=datetime.timezone.utc
             ).date()
 
     if peak_summer > peak_spring:
@@ -1200,20 +1202,20 @@ def seasonality_from_temperature_timeseries(
     else:
         # print("summer happens after spring in a different year")
         _peak_spring = datetime.datetime(
-            peak_spring.year - 1, peak_spring.month, peak_spring.day
+            peak_spring.year - 1, peak_spring.month, peak_spring.day, tzinfo=datetime.timezone.utc
         ).date()
         summer_start = peak_summer + (_peak_spring - peak_summer) / 2
         if summer_start.year != dbt.index[0].year:
             summer_start = datetime.datetime(
-                dbt.index[0].year, summer_start.month, summer_start.day
+                dbt.index[0].year, summer_start.month, summer_start.day, tzinfo=datetime.timezone.utc
             ).date()
 
     temp = dbt.to_frame()
     s = pd.Series(index=dbt.index, data=np.nan, dtype=str)
-    s.loc[spring_start] = "Spring"
-    s.loc[summer_start] = "Summer"
-    s.loc[autumn_start] = "Autumn"
-    s.loc[winter_start] = "Winter"
+    s.loc[pd.Timestamp(spring_start, tzinfo=datetime.timezone.utc)] = "Spring"
+    s.loc[pd.Timestamp(summer_start, tzinfo=datetime.timezone.utc)] = "Summer"
+    s.loc[pd.Timestamp(autumn_start, tzinfo=datetime.timezone.utc)] = "Autumn"
+    s.loc[pd.Timestamp(winter_start, tzinfo=datetime.timezone.utc)] = "Winter"
     s.ffill(inplace=True)
     s.loc[temp.index == temp.index.min()] = s.iloc[-1]
     s.ffill(inplace=True)
